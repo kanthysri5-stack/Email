@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2>Welcome, {{ current_user.full_name }}</h2>
+            <p class="text-muted">Here's what's happening with your account today</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <button class="btn btn-primary" onclick="location.href='/compose'">
+                <i class="bi bi-pencil-square"></i> Compose Email
+            </button>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Email Summary -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Email Summary</h5>
+                        <a href="/inbox" class="text-white">View All</a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <div class="p-3">
+                                <h3 class="text-primary">{{ unread_count }}</h3>
+                                <p class="text-muted mb-0">Unread</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3">
+                                <h3 class="text-success">{{ inbox_count }}</h3>
+                                <p class="text-muted mb-0">Inbox</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3">
+                                <h3 class="text-warning">{{ draft_count }}</h3>
+                                <p class="text-muted mb-0">Drafts</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Emails -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Recent Emails</h5>
+                        <a href="/inbox" class="text-white">View All</a>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for email in recent_emails %}
+                        <a href="/email/{{ email.id }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1 {% if not email.is_read %}fw-bold{% endif %}">
+                                    {{ email.sender }}
+                                    {% if not email.is_read %}
+                                    <span class="badge bg-primary ms-2">New</span>
+                                    {% endif %}
+                                </h6>
+                                <small class="text-muted">{{ email.sent_at|datetimeformat('%b %d') }}</small>
+                            </div>
+                            <p class="mb-1 text-truncate">{{ email.subject }}</p>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Upcoming Events -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Upcoming Events</h5>
+                        <a href="/calendar" class="text-white">View All</a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_events %}
+                    <div class="list-group">
+                        {% for event in upcoming_events %}
+                        <div class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ event.title }}</h6>
+                                <small class="text-muted">{{ event.start_time|datetimeformat('%b %d') }}</small>
+                            </div>
+                            <p class="mb-1 small text-muted">
+                                <i class="bi bi-clock"></i> 
+                                {{ event.start_time|datetimeformat('%I:%M %p') }} - 
+                                {{ event.end_time|datetimeformat('%I:%M %p') }}
+                            </p>
+                            {% if event.location %}
+                            <p class="mb-1 small text-muted">
+                                <i class="bi bi-geo-alt"></i> {{ event.location }}
+                            </p>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-calendar text-muted" style="font-size: 2rem;"></i>
+                        <p class="mt-2 text-muted">No upcoming events</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Recent Activity</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_activity %}
+                    <div class="timeline">
+                        {% for activity in recent_activity %}
+                        <div class="timeline-item">
+                            <div class="timeline-icon">
+                                {% if activity.type == 'email' %}
+                                <i class="bi bi-envelope"></i>
+                                {% elif activity.type == 'event' %}
+                                <i class="bi bi-calendar-event"></i>
+                                {% else %}
+                                <i class="bi bi-activity"></i>
+                                {% endif %}
+                            </div>
+                            <div class="timeline-content">
+                                <p class="mb-1">{{ activity.message }}</p>
+                                <small class="text-muted">{{ activity.timestamp|datetimeformat('%b %d, %I:%M %p') }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-activity text-muted" style="font-size: 2rem;"></i>
+                        <p class="mt-2 text-muted">No recent activity</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .timeline {
+        position: relative;
+        padding-left: 2rem;
+    }
+    
+    .timeline-item {
+        position: relative;
+        padding-bottom: 1.5rem;
+    }
+    
+    .timeline-item:last-child {
+        padding-bottom: 0;
+    }
+    
+    .timeline-icon {
+        position: absolute;
+        left: -2rem;
+        width: 1.5rem;
+        height: 1.5rem;
+        border-radius: 50%;
+        background: var(--primary);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+    }
+    
+    .timeline-content {
+        padding-left: 1rem;
+        border-left: 2px solid #dee2e6;
+    }
+</style>
+{% endblock %}

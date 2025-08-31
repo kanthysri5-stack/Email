@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Inbox{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Inbox</h2>
+        <div class="btn-group">
+            <button class="btn btn-outline-primary">Refresh</button>
+            <button class="btn btn-outline-danger">Empty Trash</button>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>From</th>
+                            <th>Subject</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for email in emails %}
+                        <tr class="email-item {% if not email.is_read %}unread{% endif %}">
+                            <td>{{ email.sender }}</td>
+                            <td>
+                                <a href="/email/{{ email.id }}" class="text-decoration-none">
+                                    {{ email.subject }}
+                                    {% if not email.is_read %}<span class="badge bg-primary ms-2">New</span>{% endif %}
+                                </a>
+                            </td>
+                            <td>{{ email.sent_at.strftime('%b %d, %Y %I:%M %p') if email.sent_at else 'Draft' }}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-danger" onclick="moveToTrash({{ email.id }})">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                    <button class="btn btn-outline-secondary">
+                                        <i class="bi bi-tag"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function moveToTrash(emailId) {
+        try {
+            const response = await fetch(`/move-to-trash/${emailId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            });
+            
+            if (response.ok) {
+                window.location.reload();
+            } else {
+                alert('Failed to move email to trash');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('An error occurred');
+        }
+    }
+</script>
+{% endblock %}
